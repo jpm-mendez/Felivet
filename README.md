@@ -1,9 +1,9 @@
 <a href="https://github.com/jpm-mendez/Felivet">
-  <img src="assets/felinew.svg" width="100%" alt="FeliVet Insight — on-device feline skin screening with YOLOv8 and clinical triage." />
+  <img src="assets/felinew.svg" width="100%" alt="FeliVet Insight — on-device feline skin screening with YOLOv11 and clinical triage." />
 </a>
 
 
-FeliVet Insight runs an on-device YOLOv8 model to screen cat skin photos for **Scabies**, **Ringworm**, and **Flea Allergy**, then pairs visual findings with optional systemic symptoms to produce a **Stable**, **Moderate**, or **High** urgency summary. Everything runs locally on your phone — no photos are uploaded.
+FeliVet Insight runs an on-device YOLOv11 model to screen cat skin photos for **Scabies**, **Ringworm**, and **Flea Allergy**, then pairs visual findings with optional systemic symptoms to produce a **Stable**, **Moderate**, or **High** urgency summary. Everything runs locally on your phone — no photos are uploaded.
 
 > **Triage aid only, not a medical diagnosis.** Always consult a licensed veterinarian.
 
@@ -53,13 +53,13 @@ FeliVet Insight runs an on-device YOLOv8 model to screen cat skin photos for **S
 
 ## How It Works
 
-1. **Image screening (`assets/best.tflite`)** — YOLOv8 TFLite scans the photo locally for `Scabies`, `Ringworm`, and `Flea Allergy` (`assets/labels.txt`).
+1. **Image screening (`assets/best.tflite`)** — YOLOv11 TFLite scans the photo locally for `Scabies`, `Ringworm`, and `Flea Allergy` (`assets/labels.txt`).
 2. **Clinical triage** — A deterministic expert system weighs visual evidence strength, condition-specific clinical risk, and any checked systemic symptoms independently.
 3. **Output** — Produces a `Stable`, `Moderate`, or `High` urgency card with plain-language reasoning that can be exported as a PDF report.
 
 ### Vendored YOLO Decoder Note
 
-The repository vendors `packages/flutter_vision` directly so the Android TFLite decoder patch survives `flutter clean` and `flutter pub get`. It decodes Ultralytics YOLOv8/YOLO11 rows as `[x, y, w, h, class_0, class_1, class_2]` instead of the legacy YOLOv5 objectness format.
+The repository vendors `packages/flutter_vision` directly so the Android TFLite decoder patch survives `flutter clean` and `flutter pub get`. It decodes Ultralytics YOLO11 rows as `[x, y, w, h, class_0, class_1, class_2]` instead of the legacy YOLOv5 objectness format.
 
 ## Quick Start
 
