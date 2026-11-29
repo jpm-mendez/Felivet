@@ -72,7 +72,7 @@ The repository vendors `packages/flutter_vision` directly so the Android TFLite 
 
 [![Download APK](https://img.shields.io/badge/Download-FelivetInsight.apk-8B5CF6?style=for-the-badge&logo=android&logoColor=white)](https://drive.google.com/file/d/150_MN2LM-3U2U-kvvrjaPV9O4TnDYOIm/view?usp=sharing)
 
-Install directly on any Android phone — no build steps needed.
+Install directly on any Android phone no build steps needed.
 
 ---
 
