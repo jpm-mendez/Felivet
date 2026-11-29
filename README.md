@@ -70,7 +70,11 @@ The repository vendors `packages/flutter_vision` directly so the Android TFLite 
 
 ## Quick Start
 
-There is no standalone APK or store release yet — build and install directly to a phone or emulator.
+### Download APK (Android)
+
+[![Download APK](https://img.shields.io/badge/Download-FelivetInsight.apk-8B5CF6?style=for-the-badge&logo=android&logoColor=white)](https://drive.google.com/file/d/150_MN2LM-3U2U-kvvrjaPV9O4TnDYOIm/view?usp=sharing)
+
+### Build from Source
 
 **Requirements:** [Flutter SDK](https://docs.flutter.dev/get-started/install) (stable, Dart ≥ 3.11.1), Android Studio or Xcode (or a physical phone with USB debugging), and **Developer Mode** on Windows (`start ms-settings:developers`) for plugin symlinks.
 
