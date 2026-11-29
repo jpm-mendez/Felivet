@@ -6,7 +6,7 @@
 <br>
 
 
-`FeliVet Insight` uses an on-device `YOLOv11` model to screen cat skin photos for `Scabies`, `Ringworm`, and `Flea Allergy`. It combines the visual findings with optional symptoms to give a clear urgency level of `Stable`, `Moderate`, or `High`. Everything runs `locally on your phone`, so no photos are ever uploaded.
+FeliVet Insight uses an on-device `YOLOv11` model to screen cat skin photos for `Scabies`, `Ringworm`, and `Flea Allergy`. It combines the visual findings with optional symptoms to give a clear urgency level of `Stable`, `Moderate`, or `High`. Everything runs `locally on your phone`, so no photos are ever uploaded.
 
 <br>
 
