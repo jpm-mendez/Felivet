@@ -2,10 +2,6 @@
   <img src="assets/felinew.svg" width="100%" alt="FeliVet Insight — on-device feline skin screening with YOLOv11 and clinical triage." />
 </a>
 
-
-FeliVet Insight runs an on-device YOLOv11 model to screen cat skin photos for **Scabies**, **Ringworm**, and **Flea Allergy**, then pairs visual findings with optional systemic symptoms to produce a **Stable**, **Moderate**, or **High** urgency summary. Everything runs locally on your phone  no photos are uploaded.
-
-
 > **Triage aid only, not a medical diagnosis.** Always consult a licensed veterinarian.
 
 ## Screens
