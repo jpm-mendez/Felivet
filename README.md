@@ -2,13 +2,6 @@
   <img src="assets/felinew.svg" width="100%" alt="FeliVet Insight — on-device feline skin screening with YOLOv8 and clinical triage." />
 </a>
 
-<div align="center">
-
-**On-device feline skin screening and clinical urgency triage in Flutter**
-
-[Screens](#screens) · [How It Works](#how-it-works) · [Quick Start](#quick-start) · [Limitations](#limitations) · [Contributing](#contributing)
-
-</div>
 
 FeliVet Insight runs an on-device YOLOv8 model to screen cat skin photos for **Scabies**, **Ringworm**, and **Flea Allergy**, then pairs visual findings with optional systemic symptoms to produce a **Stable**, **Moderate**, or **High** urgency summary. Everything runs locally on your phone — no photos are uploaded.
 
