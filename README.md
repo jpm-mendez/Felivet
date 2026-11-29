@@ -67,19 +67,120 @@ The repository vendors `packages/flutter_vision` directly so the Android TFLite 
 
 [![Download APK](https://img.shields.io/badge/Download-FelivetInsight.apk-8B5CF6?style=for-the-badge&logo=android&logoColor=white)](https://drive.google.com/file/d/150_MN2LM-3U2U-kvvrjaPV9O4TnDYOIm/view?usp=sharing)
 
+Install directly on any Android phone — no build steps needed.
+
+---
+
 ### Build from Source
 
-**Requirements:** [Flutter SDK](https://docs.flutter.dev/get-started/install) (stable, Dart ≥ 3.11.1), Android Studio or Xcode (or a physical phone with USB debugging), and **Developer Mode** on Windows (`start ms-settings:developers`) for plugin symlinks.
+#### Requirements
+
+| Tool | Version | Notes |
+|---|---|---|
+| [Flutter SDK](https://docs.flutter.dev/get-started/install) | stable channel, **≥ 3.32.x** | Dart SDK `^3.11.1` is bundled |
+| [Android Studio](https://developer.android.com/studio) | Ladybug or later | Provides the Android SDK, emulator, and ADB |
+| Android SDK | API **35** (compileSdk) | Install via Android Studio → SDK Manager |
+| Android NDK | Bundled via Flutter Gradle plugin | No separate install needed |
+| Java / JDK | **17** | Android Studio ships Jetbrains Runtime 17; set `JAVA_HOME` if using a system JDK |
+| Git | any recent | For cloning and submodule handling |
+| Connected Android device **or** emulator | Android 7.0+ (API 24+) | Physical device recommended for camera |
+
+> **Windows only:** Enable [Developer Mode](ms-settings:developers) (`Settings → System → Developer Mode`) before running `flutter pub get` — it is required for Flutter's package symlinks.
+
+---
+
+#### 1. Install Flutter
+
+```bash
+# Verify installation
+flutter doctor
+```
+
+All items under **Flutter**, **Android toolchain**, and **Connected device** must show a green checkmark. If Android Studio is flagged, run:
+
+```bash
+flutter doctor --android-licenses   # accept all SDK licenses
+```
+
+---
+
+#### 2. Clone and fetch dependencies
 
 ```bash
 git clone https://github.com/jpm-mendez/Felivet.git
 cd Felivet
 flutter pub get
-flutter devices
-flutter run
 ```
 
-Or open the folder in **VS Code**, pick your connected phone in the bottom-right device selector, and press **F5**. Grant camera/gallery permissions on first launch.
+`flutter_vision` is **vendored locally** at `packages/flutter_vision/` (not fetched from pub.dev). The path dependency in `pubspec.yaml` resolves it automatically — no extra steps needed.
+
+---
+
+#### 3. Connect a device
+
+```bash
+flutter devices          # list connected devices / running emulators
+adb devices              # alternative: verify ADB sees your phone
+```
+
+Enable **USB Debugging** on your phone: `Settings → About phone → tap Build number 7× → Developer Options → USB Debugging`.
+
+---
+
+#### 4. Run in debug mode
+
+```bash
+flutter run              # auto-picks the only connected device
+flutter run -d <device>  # specify if multiple devices are connected
+```
+
+Grant **camera** and **photo library** permissions on first launch. The app will load `assets/best.tflite` and `assets/labels.txt` from the bundle — no network required.
+
+---
+
+#### 5. Build a release APK
+
+```bash
+flutter build apk --release
+```
+
+Output: `build/app/outputs/flutter-apk/app-release.apk`
+
+> The release build is signed with the debug keystore by default (see `android/app/build.gradle.kts`). For a Play Store submission you would need a proper signing config.
+
+To split by ABI (smaller download size):
+
+```bash
+flutter build apk --split-per-abi --release
+# produces: app-arm64-v8a-release.apk  app-armeabi-v7a-release.apk  app-x86_64-release.apk
+```
+
+---
+
+#### VS Code workflow
+
+1. Open the `Felivet/` folder in VS Code.
+2. Install the **Flutter** and **Dart** extensions.
+3. Select your connected device in the status bar (bottom-right).
+4. Press **F5** to launch in debug mode, or run **Flutter: Run** from the command palette.
+
+---
+
+#### Key project files
+
+```
+Felivet/
+├── assets/
+│   ├── best.tflite          # YOLOv11 TFLite model
+│   └── labels.txt           # class names: Scabies, Ringworm, Flea Allergy
+├── lib/                     # Dart source
+│   └── main.dart
+├── packages/
+│   └── flutter_vision/      # vendored — patched TFLite decoder for YOLO11 row format
+├── android/
+│   └── app/build.gradle.kts # compileSdk, minSdk, NDK, coreLibraryDesugaring
+└── pubspec.yaml             # Dart ^3.11.1, all pub.dev dependencies
+```
 
 ## Limitations
 
