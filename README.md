@@ -4,122 +4,94 @@
 
 <div align="center">
 
-**Fast, on-device AI first-read on common feline skin conditions from a photo**
+**On-device feline skin screening and clinical urgency triage in Flutter**
 
-[Overview](#overview) · [Installation](#installation-users) · [Features](#features) · [Usage](#usage) · [Disclaimer](#disclaimer)
+[Screens](#screens) · [How It Works](#how-it-works) · [Quick Start](#quick-start) · [Limitations](#limitations) · [Contributing](#contributing)
 
 </div>
 
-## Overview
+FeliVet Insight runs an on-device YOLOv8 model to screen cat skin photos for **Scabies**, **Ringworm**, and **Flea Allergy**, then pairs visual findings with optional systemic symptoms to produce a **Stable**, **Moderate**, or **High** urgency summary. Everything runs locally on your phone — no photos are uploaded.
 
-FeliVet Insight is a Flutter mobile app that helps cat owners get a quick, AI-assisted first look at common feline skin conditions using their phone's camera. An on-device YOLOv8 model scans a photo for signs of Scabies, Ringworm, and Flea Allergy, while a deterministic expert system combines visual evidence strength, disease-specific clinical risk, and reported symptoms into a clear **Stable / Moderate / High** urgency result with plain-language reasoning and a recommendation.
+> **Triage aid only, not a medical diagnosis.** Always consult a licensed veterinarian.
 
-> **This is a triage aid, not a diagnosis.** Always consult a licensed veterinarian.
+## Screens
 
+### Screening & Tracking
 
-## Installation (Users)
+<table>
+  <tr>
+    <td align="center" width="33%">
+      <img src="docs/readme/dashboard.jpg" width="220" alt="Dashboard — camera/gallery upload, systemic symptoms, and Analyze Health button." />
+      <br /><sub><b>Dashboard</b><br />Pick a photo via Camera or Gallery, toggle systemic symptoms (Vomiting, Lethargy, Loss of Appetite), and run the scan.</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="docs/readme/result_screen.jpg" width="220" alt="Detection Result — urgency badge, detected area count, clinical risk, and PDF export." />
+      <br /><sub><b>Detection Result</b><br />Shows urgency level, detected areas, clinical risk, expandable breakdown, tap-to-enlarge preview, and PDF export.</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="docs/readme/status.jpg" width="220" alt="Status — scan progress over time for the active cat profile." />
+      <br /><sub><b>Status</b><br />Tracks scan trends and changes over time for the currently selected cat profile.</sub>
+    </td>
+  </tr>
+</table>
 
-There's currently no app store listing or standalone APK — the app runs by building the project and installing it directly to your phone through VS Code.
+### Cat Profiles, History & Settings
 
-1. Install [VS Code](https://code.visualstudio.com/) and the [Flutter](https://docs.flutter.dev/get-started/install) + [Dart](https://docs.flutter.dev/get-started/install) extensions.
-2. Download or clone this repository:
-   ```bash
-   git clone https://github.com/jpm-mendez/Felivet.git
-   ```
-3. Open the project folder in VS Code.
-4. Connect your Android or iOS phone via USB and enable **USB debugging** (Android: Developer Options → USB Debugging).
-5. In VS Code, select your connected phone as the run target (bottom-right device selector, or `flutter devices` in the terminal).
-6. Press **Run** (or `F5`) to build and install the app directly onto your phone.
-7. Grant camera/gallery permissions when prompted on first launch.
+<table>
+  <tr>
+    <td align="center" width="25%">
+      <img src="docs/readme/cat_profile.jpg" width="180" alt="Select cat — bottom sheet to switch or delete cat profiles." />
+      <br /><sub><b>Switch Cat</b><br />Keep scans separated per cat from the top-right switcher.</sub>
+    </td>
+    <td align="center" width="25%">
+      <img src="docs/readme/cat_profile2.jpg" width="180" alt="Add cat profile — photo, name, and optional breed modal." />
+      <br /><sub><b>Add Cat Profile</b><br />Create a profile with photo, name, and optional breed.</sub>
+    </td>
+    <td align="center" width="25%">
+      <img src="docs/readme/history.jpg" width="180" alt="Analysis History — saved on-device scan records." />
+      <br /><sub><b>History</b><br />Browse or remove past analyses stored locally on device.</sub>
+    </td>
+    <td align="center" width="25%">
+      <img src="docs/readme/settings.jpg" width="180" alt="Settings — manage cat profiles, exported PDF reports, and app version." />
+      <br /><sub><b>Settings & Reports</b><br />Manage cat profiles and view, share, or delete exported PDFs.</sub>
+    </td>
+  </tr>
+</table>
 
-## Installation (Developers)
+## How It Works
 
-**Requirements**
-- [Flutter SDK](https://docs.flutter.dev/get-started/install) (stable channel)
-- Dart ≥ 3.11.1 (bundled with Flutter)
-- Android Studio / Xcode (for emulators) or a physical Android/iOS device
-- Windows only: Developer Mode enabled (`start ms-settings:developers`) — required for plugin symlink support
-- Trained YOLOv8 `.tflite` model + labels file (already bundled under `assets/`):
-   - `assets/best.tflite`
-  - `assets/labels.txt`
+1. **Image screening (`assets/best.tflite`)** — YOLOv8 TFLite scans the photo locally for `Scabies`, `Ringworm`, and `Flea Allergy` (`assets/labels.txt`).
+2. **Clinical triage** — A deterministic expert system weighs visual evidence strength, condition-specific clinical risk, and any checked systemic symptoms independently.
+3. **Output** — Produces a `Stable`, `Moderate`, or `High` urgency card with plain-language reasoning that can be exported as a PDF report.
 
-**Setup**
+### Vendored YOLO Decoder Note
 
-1. Clone the repo:
-   ```bash
-   git clone https://github.com/jpm-mendez/Felivet.git
-   cd feline-detector-public
-   ```
-2. Install dependencies:
-   ```bash
-   flutter pub get
-   ```
-3. (Windows only) Enable Developer Mode if prompted:
-   ```powershell
-   start ms-settings:developers
-   ```
-4. Connect a device or start an emulator:
-   ```bash
-   flutter devices
-   ```
-5. Run the app:
-   ```bash
-   flutter run
-   ```
-6. Grant camera/gallery permissions when prompted on first launch.
+The repository vendors `packages/flutter_vision` directly so the Android TFLite decoder patch survives `flutter clean` and `flutter pub get`. It decodes Ultralytics YOLOv8/YOLO11 rows as `[x, y, w, h, class_0, class_1, class_2]` instead of the legacy YOLOv5 objectness format.
 
-### Native YOLO decoder patch note
+## Quick Start
 
-This repository vendors a local copy of the `flutter_vision` plugin at `packages/flutter_vision` so the Android YOLO decoder survives `flutter clean`, `flutter pub get`, and future repo clones.
+There is no standalone APK or store release yet — build and install directly to a phone or emulator.
 
-The vendored plugin includes the compatibility fix for the YOLOv8/YOLO11 raw detection output format used by Ultralytics TFLite exports, where each detection row is decoded as:
+**Requirements:** [Flutter SDK](https://docs.flutter.dev/get-started/install) (stable, Dart ≥ 3.11.1), Android Studio or Xcode (or a physical phone with USB debugging), and **Developer Mode** on Windows (`start ms-settings:developers`) for plugin symlinks.
 
-```text
-[x, y, w, h, class_0, class_1, class_2]
+```bash
+git clone https://github.com/jpm-mendez/Felivet.git
+cd Felivet
+flutter pub get
+flutter devices
+flutter run
 ```
 
-instead of the older YOLOv5-style format that also included a separate objectness score.
+Or open the folder in **VS Code**, pick your connected phone in the bottom-right device selector, and press **F5**. Grant camera/gallery permissions on first launch.
 
-This local fork is intentionally tracked in the repo so the patch is not lost when the pub cache is cleared or dependencies are refreshed.
+## Limitations
 
-## Contributor Expectations
+- **Supported classes only** — Trained exclusively on Scabies, Ringworm, and Flea Allergy; other feline skin conditions are not detected and look-alike lesions may be misclassified.
+- **Dataset & photo sensitivity** — Trained on a small curated set; lighting, fur color, and focus affect confidence.
+- **Single-image scope** — Evaluates one photo per scan without cloud cross-checking.
 
-- Fork the repo and work off a feature branch.
-- Keep pull requests focused - one feature or fix per PR, with a clear description of what changed and why.
-- Follow existing Dart/Flutter style conventions in the codebase; run `flutter analyze` before submitting.
-- Test on at least one physical device or emulator before opening a PR.
-- Open an issue first for larger changes (new detection classes, model swaps, UI overhauls) so the approach can be discussed.
-- Be respectful and constructive in code review - this is a community health tool, and clarity matters more than cleverness.
+## Contributing
 
-## Known Issues
-
-- **Limited training data** — the YOLOv8 model has only seen a relatively small, curated image set, so accuracy varies with lighting, fur color, and image quality.
-- **Limited disease coverage** — only Scabies, Ringworm, and Flea Allergy are currently detectable; many other feline skin conditions aren't recognized and won't be flagged.
-- **No differentiation between look-alike conditions** — visually similar conditions not in the training set may be misclassified as one of the three supported classes.
-- **Single-image analysis only** — the model evaluates one photo at a time and doesn't track changes over time or across multiple angles.
-- **No cloud fallback** — detection is fully on-device, so there's no server-side model to cross-check a low-confidence result.
-- **Not a substitute for veterinary diagnosis** — results are meant purely for triage guidance, not confirmed medical findings.
-
-## Features
-
-- 📷 Camera or gallery photo capture
-- 🧠 On-device YOLOv8 detection (no images leave the device)
-- 🩺 Expert-system triage — confidence, evidence strength, and clinical risk evaluated independently, not conflated
-- ✅ Symptom checklist (vomiting, lethargy, loss of appetite) that factors into urgency
-- 🔍 Tap-to-enlarge photo on the result screen
-- 🕘 Permanent analysis history — saved on-device, with per-entry and clear-all delete
-- 🌗 Dark mode toggle
-- 📱 Clean Material 3 UI
-
-## Usage
-
-1. Open the app and wait for the detection model to finish loading.
-2. Tap **Camera** or **Gallery** to select a photo of your cat.
-3. Check any systemic symptoms your cat is showing (optional).
-4. Tap **ANALYZE HEALTH**.
-5. Review the urgency level, diagnosis summary, and evidence breakdown. Tap the photo to enlarge it.
-6. Open the ☰ menu (top-left) to toggle dark mode or view/delete your saved History.
-
-## Disclaimer
-
-FeliVet Insight is an AI-assisted screening tool for informational purposes only. It does not replace professional veterinary diagnosis or care.
+1. Fork the repository and create a focused branch (one feature or fix per PR).
+2. Run `flutter analyze` and test on a physical device or emulator before opening a PR.
+3. Open an issue first for new detection classes, model swaps, or major UI changes.
